@@ -1,0 +1,28 @@
+<!doctype html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>عرض المحتوى</title>
+<link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<header class="top"><h1 id="site-title">المدونة</h1><a href="/">العودة</a></header>
+<main class="container"><article id="content"></article></main>
+<script>
+async function load(){ 
+  const q = new URLSearchParams(location.search);
+  const kind = q.get('kind') || 'articles';
+  const id = q.get('id');
+  const res = await fetch('/api/'+kind);
+  const items = await res.json();
+  const it = items.find(x=>x.id==id);
+  if(!it){ document.getElementById('content').innerHTML='<p>المحتوى غير موجود</p>'; return; }
+  let html = '<h2>'+escape(it.title)+'</h2>';
+  if(it.image) html += '<p><img src="'+it.image+'" alt=""></p>';
+  html += '<p class="meta">التاريخ: '+(it.date||'')+'</p>';
+  html += '<div>'+escape(it.text).replace(/\n/g,'<br>')+'</div>';
+  if(it.file) html += '<p><a href="'+it.file+'" download>'+(it.fileName||'تحميل الملف')+'</a></p>';
+  document.getElementById('content').innerHTML = html;
+}
+function escape(s){ return (s||'').replace(/[&<>"']/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+load();
+</script>
+</body></html>
